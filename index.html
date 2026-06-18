@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Celebrity Mode</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, 'Helvetica Neue', sans-serif;
+    overflow: hidden;
+  }
+
+  .phone-frame {
+    width: 360px;
+    height: 700px;
+    background: linear-gradient(160deg, #0a0a1a 0%, #12121f 40%, #1a0a1a 100%);
+    border-radius: 40px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 0 80px rgba(0,0,0,0.9);
+  }
+
+  .bg-blur-1 {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(80,20,100,0.5) 0%, transparent 70%);
+    top: -40px;
+    left: -40px;
+    border-radius: 50%;
+  }
+
+  .bg-blur-2 {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(255,0,80,0.2) 0%, transparent 70%);
+    bottom: 100px;
+    right: -30px;
+    border-radius: 50%;
+  }
+
+  .emoji-top {
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    font-size: 72px;
+    transform: rotate(-15deg);
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    z-index: 5;
+  }
+
+  .top-bar {
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 4;
+  }
+
+  .top-label {
+    color: rgba(255,255,255,0.5);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .top-right-label {
+    color: rgba(255,255,255,0.5);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .content {
+    position: absolute;
+    top: 120px;
+    left: 0;
+    right: 0;
+    padding: 0 24px;
+    z-index: 3;
+  }
+
+  .title {
+    color: #fff;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    letter-spacing: -0.5px;
+  }
+
+  .check-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: #20c0a0;
+    border-radius: 50%;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .check-badge svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .user-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #555 0%, #333 100%);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    border: 2px solid rgba(255,255,255,0.15);
+  }
+
+  .user-info {
+    flex: 1;
+  }
+
+  .username {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .followers {
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .star-icon {
+    font-size: 28px;
+    filter: drop-shadow(0 0 6px rgba(255,200,0,0.6));
+    animation: starPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes starPulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(255,200,0,0.6)); }
+    50% { transform: scale(1.15); filter: drop-shadow(0 0 12px rgba(255,200,0,0.9)); }
+  }
+
+  .slider-section {
+    margin-bottom: 28px;
+  }
+
+  .slider-wrapper {
+    position: relative;
+    height: 40px;
+    display: flex;
+    align-items: center;
+  }
+
+  .slider-track-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 3px;
+  }
+
+  .slider-track-fill {
+    position: absolute;
+    left: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #ff2d55 0%, #ff6b8a 100%);
+    border-radius: 3px;
+    transition: width 0.05s;
+    pointer-events: none;
+  }
+
+  .slider-dot-left {
+    position: absolute;
+    left: -2px;
+    width: 12px;
+    height: 12px;
+    background: #ff2d55;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2;
+    box-shadow: 0 0 8px rgba(255,45,85,0.8);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: transparent;
+    outline: none;
+    position: relative;
+    z-index: 3;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #ff6b8a, #ff2d55);
+    cursor: pointer;
+    border: 3px solid rgba(255,255,255,0.3);
+    box-shadow: 0 0 0 4px rgba(255,45,85,0.25), 0 2px 8px rgba(255,45,85,0.5);
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 0 6px rgba(255,45,85,0.35), 0 2px 12px rgba(255,45,85,0.7);
+    transform: scale(1.1);
+  }
+
+  input[type="range"]::-webkit-slider-thumb:active {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 8px rgba(255,45,85,0.4), 0 2px 16px rgba(255,45,85,0.8);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #ff6b8a, #ff2d55);
+    cursor: pointer;
+    border: 3px solid rgba(255,255,255,0.3);
+    box-shadow: 0 0 0 4px rgba(255,45,85,0.25);
+  }
+
+  .followers-count {
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .count-value {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .count-label {
+    color: rgba(255,255,255,0.45);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  .btn-start {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #ff2d55 0%, #ff0040 50%, #cc0033 100%);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    box-shadow: 0 6px 24px rgba(255,45,85,0.45);
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-start::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, transparent 100%);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .btn-start:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 30px rgba(255,45,85,0.55);
+  }
+
+  .btn-start:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 0 4px 16px rgba(255,45,85,0.4);
+  }
+
+  .ripple-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(255,45,85,0.6), transparent);
+    animation: ripple 2s ease-in-out infinite;
+  }
+
+  @keyframes ripple {
+    0% { opacity: 0.3; }
+    50% { opacity: 0.8; }
+    100% { opacity: 0.3; }
+  }
+
+  .particles {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(255,45,85,0.6);
+    animation: float linear infinite;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(700px) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-20px) scale(1); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="bg-blur-1"></div>
+  <div class="bg-blur-2"></div>
+
+  <div class="particles" id="particles"></div>
+
+
+  <div class="top-bar">
+    <span class="top-label">YOUR M...</span>
+    <span class="top-right-label">NUTES OF FAME</span>
+  </div>
+
+  <div class="content">
+    <h1 class="title">
+      Celebrity Mode
+      <span class="check-badge">
+        <svg viewBox="0 0 14 14" fill="none">
+          <path d="M2.5 7L5.5 10L11.5 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </h1>
+
+    <div class="user-card">
+      <div class="avatar"></div>
+      <div class="user-info">
+        <div class="username">definitely_as...</div>
+        <div class="followers" id="follower-label">Starting with 1B followers</div>
+      </div>
+      <div class="star-icon">★</div>
+    </div>
+
+    <div class="slider-section">
+      <div class="slider-wrapper">
+        <div class="slider-track-bg"></div>
+        <div class="slider-track-fill" id="track-fill"></div>
+        <div class="slider-dot-left"></div>
+        <input type="range" id="fame-slider" min="0" max="100" value="75" step="1">
+      </div>
+      <div class="followers-count">
+        <div class="count-value" id="count-display">1B</div>
+        <div class="count-label">FOLLOWERS</div>
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="startHype()">
+      Start the Hype
+    </button>
+  </div>
+
+  <div class="ripple-container"></div>
+</div>
+
+<script>
+  const slider = document.getElementById('fame-slider');
+  const fill = document.getElementById('track-fill');
+  const countDisplay = document.getElementById('count-display');
+  const followerLabel = document.getElementById('follower-label');
+
+  function formatCount(val) {
+    if (val === 0) return '0';
+    if (val < 10) return Math.round(val * 10) + 'M';
+    if (val < 30) return Math.round(val * 33) + 'M';
+    if (val < 50) return Math.round(val / 50 * 500) + 'M';
+    if (val < 70) return (val < 60 ? '500M' : '750M');
+    if (val < 85) return '1B';
+    if (val < 95) return '2B';
+    return '3B+';
+  }
+
+  function updateSlider() {
+    const val = slider.value;
+    const pct = val + '%';
+    fill.style.width = pct;
+    const count = formatCount(Number(val));
+    countDisplay.textContent = count;
+    followerLabel.textContent = 'Starting with ' + count + ' followers';
+  }
+
+  slider.addEventListener('input', updateSlider);
+  updateSlider();
+
+  function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.width = (2 + Math.random() * 3) + 'px';
+      p.style.height = p.style.width;
+      p.style.animationDuration = (6 + Math.random() * 10) + 's';
+      p.style.animationDelay = (Math.random() * 8) + 's';
+      p.style.background = Math.random() > 0.5 ? 'rgba(255,45,85,0.5)' : 'rgba(150,50,255,0.4)';
+      container.appendChild(p);
+    }
+  }
+  createParticles();
+
+  function startHype() {
+    const btn = document.querySelector('.btn-start');
+    btn.textContent = 'Launching...';
+    btn.style.background = 'linear-gradient(135deg, #7b2ff7 0%, #ff2d55 100%)';
+    setTimeout(() => {
+      btn.textContent = 'You\'re Famous!';
+      btn.style.background = 'linear-gradient(135deg, #ff2d55 0%, #ff0040 50%, #cc0033 100%)';
+    }, 1500);
+  }
+</script>
+</body>
+</html>
